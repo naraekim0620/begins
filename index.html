@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>비긴즈(Begins) 분석 리포트 - 데이팅앱 개선 제안</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FF6B6B;
+      --primary-dark: #E55555;
+      --secondary: #4ECDC4;
+      --accent: #FFE66D;
+      --dark: #1A1A2E;
+      --dark2: #16213E;
+      --dark3: #0F3460;
+      --text: #E8E8E8;
+      --text-muted: #A0A0B0;
+      --bg: #0D0D1A;
+      --card: #1A1A2E;
+      --card-border: rgba(255, 107, 107, 0.15);
+      --gradient-primary: linear-gradient(135deg, #FF6B6B, #FF8E53);
+      --gradient-secondary: linear-gradient(135deg, #4ECDC4, #44A08D);
+      --gradient-accent: linear-gradient(135deg, #FFE66D, #F7971E);
+      --gradient-danger: linear-gradient(135deg, #FC5C7D, #6A82FB);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) var(--bg);
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(13, 13, 26, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 107, 107, 0.1);
+      transition: all 0.3s;
+    }
+
+    nav .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    nav .logo {
+      font-size: 20px;
+      font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    nav .nav-links {
+      display: flex;
+      gap: 8px;
+      list-style: none;
+    }
+
+    nav .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+
+    nav .nav-links a:hover,
+    nav .nav-links a.active {
+      color: white;
+      background: rgba(255, 107, 107, 0.15);
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 120px 24px 80px;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 50%, rgba(255, 107, 107, 0.08) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 50%, rgba(78, 205, 196, 0.06) 0%, transparent 50%);
+      animation: slowRotate 60s linear infinite;
+    }
+
+    @keyframes slowRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hero-content {
+      position: relative;
+      text-align: center;
+      max-width: 900px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 8px 20px;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary);
+      margin-bottom: 32px;
+      letter-spacing: 1px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 .gradient {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.8;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 60px;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat .number {
+      font-size: 36px;
+      font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-stat .label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Section common */
+    section {
+      padding: 100px 24px;
+      position: relative;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 32px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 107, 107, 0.3);
+      box-shadow: 0 20px 60px rgba(255, 107, 107, 0.1);
+    }
+
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    /* Overview Section */
+    #overview { background: var(--bg); }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .overview-info .info-item {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 20px;
+      background: rgba(26, 26, 46, 0.5);
+      border: 1px solid rgba(255, 107, 107, 0.08);
+      border-radius: 16px;
+    }
+
+    .info-item .info-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .info-item h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .info-item p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .overview-features .feature-card {
+      background: linear-gradient(135deg, rgba(26, 26, 46, 0.8), rgba(15, 52, 96, 0.3));
+      border: 1px solid rgba(78, 205, 196, 0.15);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+
+    .feature-card .feature-num {
+      font-size: 48px;
+      font-weight: 900;
+      background: var(--gradient-secondary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h4 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Strengths & Weaknesses */
+    .sw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .sw-column h3 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sw-item {
+      padding: 20px 24px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      border-left: 3px solid;
+      transition: transform 0.3s;
+    }
+
+    .sw-item:hover { transform: translateX(4px); }
+
+    .sw-item.strength {
+      background: rgba(78, 205, 196, 0.06);
+      border-color: var(--secondary);
+    }
+
+    .sw-item.weakness {
+      background: rgba(255, 107, 107, 0.06);
+      border-color: var(--primary);
+    }
+
+    .sw-item h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .sw-item p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Data Section - Charts */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .chart-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .bar-chart .bar-item {
+      margin-bottom: 16px;
+    }
+
+    .bar-item .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .bar-item .bar-label span:last-child {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .bar-item .bar-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-item .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0;
+    }
+
+    .bar-fill.g1 { background: var(--gradient-primary); }
+    .bar-fill.g2 { background: var(--gradient-secondary); }
+    .bar-fill.g3 { background: var(--gradient-accent); }
+    .bar-fill.g4 { background: var(--gradient-danger); }
+
+    /* Donut chart */
+    .donut-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .donut-svg {
+      width: 160px;
+      height: 160px;
+      flex-shrink: 0;
+    }
+
+    .donut-legend .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Reviews Section */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .review-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 28px;
+      transition: all 0.3s;
+    }
+
+    .review-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .review-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .review-meta .review-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .review-meta .review-source {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .review-type {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+    }
+
+    .review-type.positive {
+      background: rgba(78, 205, 196, 0.12);
+      color: var(--secondary);
+    }
+
+    .review-type.negative {
+      background: rgba(255, 107, 107, 0.12);
+      color: var(--primary);
+    }
+
+    .review-type.neutral {
+      background: rgba(255, 230, 109, 0.12);
+      color: var(--accent);
+    }
+
+    .review-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+
+    .review-text strong {
+      color: var(--text);
+    }
+
+    /* Competitor Section */
+    .competitor-table-wrap {
+      overflow-x: auto;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+    }
+
+    .competitor-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+    }
+
+    .competitor-table thead {
+      background: rgba(255, 107, 107, 0.08);
+    }
+
+    .competitor-table th {
+      padding: 16px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .competitor-table td {
+      padding: 14px 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .competitor-table tr.highlight td {
+      background: rgba(255, 107, 107, 0.04);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .competitor-table .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-yes { background: rgba(78, 205, 196, 0.15); color: var(--secondary); }
+    .badge-no { background: rgba(255, 107, 107, 0.15); color: var(--primary); }
+    .badge-partial { background: rgba(255, 230, 109, 0.15); color: var(--accent); }
+
+    /* Improvement Section */
+    .improve-timeline {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .improve-timeline::before {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary), var(--accent));
+    }
+
+    .improve-item {
+      position: relative;
+      padding-left: 76px;
+      margin-bottom: 40px;
+    }
+
+    .improve-item .improve-dot {
+      position: absolute;
+      left: 16px;
+      top: 4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .improve-item .improve-content {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 28px;
+      transition: all 0.3s;
+    }
+
+    .improve-item .improve-content:hover {
+      border-color: rgba(255, 107, 107, 0.3);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .improve-content .improve-priority {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .priority-critical { background: rgba(255, 107, 107, 0.15); color: var(--primary); }
+    .priority-high { background: rgba(255, 142, 83, 0.15); color: #FF8E53; }
+    .priority-medium { background: rgba(255, 230, 109, 0.15); color: var(--accent); }
+    .priority-low { background: rgba(78, 205, 196, 0.15); color: var(--secondary); }
+
+    .improve-content h4 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .improve-content p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .improve-content .improve-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .improve-tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 100px;
+      color: var(--text-muted);
+    }
+
+    /* Sources */
+    .sources-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .sources-list li a {
+      display: block;
+      padding: 16px 20px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+
+    .sources-list li a:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .sources-list li a .source-type {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 107, 107, 0.1);
+      color: var(--primary);
+      margin-right: 8px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .overview-grid,
+      .sw-grid,
+      .chart-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .sources-list { grid-template-columns: 1fr; }
+      nav .nav-links { display: none; }
+      .donut-wrapper { flex-direction: column; }
+    }
+
+    /* Animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">BEGINS REPORT</div>
+    <ul class="nav-links">
+      <li><a href="#overview">서비스 개요</a></li>
+      <li><a href="#strengths">장단점</a></li>
+      <li><a href="#data">데이터</a></li>
+      <li><a href="#reviews">사용자 후기</a></li>
+      <li><a href="#competitors">경쟁 분석</a></li>
+      <li><a href="#improvements">개선 제안</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">사람인 x 데이팅앱 분석 리포트</div>
+    <h1>
+      <span class="gradient">비긴즈(Begins)</span><br>
+      서비스 분석 & 개선 제안
+    </h1>
+    <p>
+      사람인이 축적한 2030 데이터와 AI 매칭 기술로 만든 데이팅앱.<br>
+      실사용자 데이터와 경쟁 분석을 기반으로 한 심층 리포트
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="number">43만+</div>
+        <div class="label">BLOOM 검사 참여자</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number">83.3%</div>
+        <div class="label">데이팅앱 이탈률</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number">1,859억</div>
+        <div class="label">국내 시장 규모</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number">6단계</div>
+        <div class="label">인증 시스템</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Overview -->
+<section id="overview">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Service Overview</div>
+      <h2 class="section-title">비긴즈는 어떤 서비스인가?</h2>
+      <p class="section-desc">채용 플랫폼 사람인이 2025년 5월 29일 출시한 AI 기반 데이팅앱. "Love begins today, 설렘의 시작"</p>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-info fade-up">
+        <div class="info-item">
+          <div class="info-icon" style="background: rgba(255, 107, 107, 0.1);">🎯</div>
+          <div>
+            <h4>타겟 사용자</h4>
+            <p>만 19~49세 미혼 2030세대. 진지한 연애 상대를 찾는 직장인·대학생. 가입 시 재학/재직 검증 필수</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon" style="background: rgba(78, 205, 196, 0.1);">🤖</div>
+          <div>
+            <h4>핵심 기술</h4>
+            <p>사람인의 채용 매칭 AI 기술 + 심리검사연구소 역량을 데이팅에 접목. 가치관·행동 패턴 기반 매칭</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon" style="background: rgba(255, 230, 109, 0.1);">💰</div>
+          <div>
+            <h4>수익 모델</h4>
+            <p>"도넛" 자체 결제 수단 사용. 블라인드챗, 사진 공개 등 프리미엄 기능에 도넛 소비. 구매 도넛 5년, 무료 도넛 1년 유효</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon" style="background: rgba(106, 130, 251, 0.1);">🏢</div>
+          <div>
+            <h4>포지셔닝</h4>
+            <p>사람인의 첫 비채용 B2C 서비스. 채용 → 커리어 → 라이프 플랫폼으로의 확장 전략</p>
+          </div>
+        </div>
+      </div>
+      <div class="overview-features fade-up">
+        <div class="feature-card">
+          <div class="feature-num">01</div>
+          <h4>BLOOM 연애 성향 검사</h4>
+          <p>사람인 심리검사연구소 자체 개발. 연애 가치관·행동 패턴을 분석해 16가지 동물 유형으로 분류. 선공개 2주 만에 10만명+ 참여</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-num">02</div>
+          <h4>블라인드 챗</h4>
+          <p>채용 블라인드 면접에서 착안. 24시간 동안 사진 없이 대화 → 상호 호감 시에만 프로필 공개. 외모 중심 탈피</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-num">03</div>
+          <h4>6단계 인증 시스템</h4>
+          <p>① 휴대폰 본인인증 ② 페이스(얼굴) 인증 ③ 이력서·자기소개서 연동 ④ 학교·회사 인증 ⑤ 지인 추천서 ⑥ BLOOM 검사</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Strengths & Weaknesses -->
+<section id="strengths" style="background: rgba(26, 26, 46, 0.3);">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Strengths & Weaknesses</div>
+      <h2 class="section-title">장점과 단점 분석</h2>
+      <p class="section-desc">뉴스 기사, 설문조사, 서비스 분석을 기반으로 도출한 비긴즈의 SWOT</p>
+    </div>
+    <div class="sw-grid">
+      <div class="sw-column fade-up">
+        <h3><span style="color: var(--secondary);">✦</span> 강점 (Strengths)</h3>
+        <div class="sw-item strength">
+          <h4>압도적 신뢰 시스템</h4>
+          <p>6단계 인증 + AI 페이스 인증으로 가짜 프로필 근절. 데이팅앱 이탈 이유 1위인 '신뢰 문제'를 정면 공략</p>
+        </div>
+        <div class="sw-item strength">
+          <h4>사람인 데이터 자산</h4>
+          <p>채용 플랫폼에서 축적한 방대한 2030세대 데이터 + 검증된 AI 매칭 기술을 데이팅에 접목</p>
+        </div>
+        <div class="sw-item strength">
+          <h4>블라인드 챗 차별화</h4>
+          <p>외모 대신 대화 중심. 실제 설문에서 자기소개 내용(41.2%) > 프로필 사진(27.9%) 결과와 정합</p>
+        </div>
+        <div class="sw-item strength">
+          <h4>심리 검사 바이럴</h4>
+          <p>BLOOM 검사 2주 만에 10만명+ 자발적 참여. 자연스러운 유입 퍼널 & 바이럴 마케팅 효과</p>
+        </div>
+        <div class="sw-item strength">
+          <h4>브랜드 신뢰도</h4>
+          <p>사람인(커리어 플랫폼)이라는 모기업의 신뢰. 일반 스타트업 데이팅앱 대비 안정성 인식 우위</p>
+        </div>
+      </div>
+      <div class="sw-column fade-up">
+        <h3><span style="color: var(--primary);">✦</span> 약점 (Weaknesses)</h3>
+        <div class="sw-item weakness">
+          <h4>후발 주자 한계</h4>
+          <p>틴더·글램·위피가 이미 3강 구도. MAU 10만+ 경쟁자들 사이에서 사용자 풀 확보가 최대 과제</p>
+        </div>
+        <div class="sw-item weakness">
+          <h4>엄격한 가입 장벽</h4>
+          <p>재학/재직 검증 필수로 프리랜서·자영업자·구직자 등이 배제됨. 사용자 풀 제한 요인</p>
+        </div>
+        <div class="sw-item weakness">
+          <h4>초기 콘텐츠 부족</h4>
+          <p>2025년 5월 출시로 사용자 수가 적을 가능성. 데이팅앱 특성상 사용자 수 = 서비스 가치</p>
+        </div>
+        <div class="sw-item weakness">
+          <h4>비채용 영역 첫 진출</h4>
+          <p>사람인의 데이팅 경험 부재. 채용 매칭 ≠ 데이팅 매칭, 감정적 요소 반영이 과제</p>
+        </div>
+        <div class="sw-item weakness">
+          <h4>블라인드챗 리스크</h4>
+          <p>24시간 대화 후 사진 공개 시 실망감이 오히려 더 클 수 있음. 시간 투자 대비 만족도 불확실</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Data Section -->
+<section id="data">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">User Research Data</div>
+      <h2 class="section-title">데이터로 보는 데이팅앱 시장</h2>
+      <p class="section-desc">2030세대 553명 대상 설문조사 및 시장 분석 데이터</p>
+    </div>
+    <div class="chart-grid">
+      <!-- Chart 1: 연애 상대 선택 기준 -->
+      <div class="chart-card fade-up">
+        <h3>연애 상대 선택 시 가장 중요한 기준</h3>
+        <div class="bar-chart">
+          <div class="bar-item">
+            <div class="bar-label"><span>성격</span><span>43.8%</span></div>
+            <div class="bar-track"><div class="bar-fill g2" data-width="88"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>가치관</span><span>26.0%</span></div>
+            <div class="bar-track"><div class="bar-fill g3" data-width="52"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>외모</span><span>17.5%</span></div>
+            <div class="bar-track"><div class="bar-fill g1" data-width="35"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>기타</span><span>12.7%</span></div>
+            <div class="bar-track"><div class="bar-fill g4" data-width="25"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 2: 프로필 확인 항목 -->
+      <div class="chart-card fade-up">
+        <h3>프로필에서 가장 먼저 확인하는 항목</h3>
+        <div class="bar-chart">
+          <div class="bar-item">
+            <div class="bar-label"><span>자기소개 내용</span><span>41.2%</span></div>
+            <div class="bar-track"><div class="bar-fill g2" data-width="82"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>프로필 사진</span><span>27.9%</span></div>
+            <div class="bar-track"><div class="bar-fill g1" data-width="56"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>취미·관심사</span><span>12.7%</span></div>
+            <div class="bar-track"><div class="bar-fill g3" data-width="25"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>기타</span><span>18.2%</span></div>
+            <div class="bar-track"><div class="bar-fill g4" data-width="36"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 3: 이탈 이유 -->
+      <div class="chart-card fade-up">
+        <h3>데이팅앱 이탈 이유 (경험자 기준)</h3>
+        <div class="donut-wrapper">
+          <svg class="donut-svg" viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="5"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#FF6B6B" stroke-width="5"
+              stroke-dasharray="33.5 66.5" stroke-dashoffset="25" stroke-linecap="round"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#4ECDC4" stroke-width="5"
+              stroke-dasharray="12.4 87.6" stroke-dashoffset="91.5" stroke-linecap="round"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#FFE66D" stroke-width="5"
+              stroke-dasharray="12.4 87.6" stroke-dashoffset="79.1" stroke-linecap="round"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#6A82FB" stroke-width="5"
+              stroke-dasharray="41.7 58.3" stroke-dashoffset="66.7" stroke-linecap="round"/>
+            <text x="21" y="20" text-anchor="middle" fill="white" font-size="5" font-weight="700">83.3%</text>
+            <text x="21" y="24" text-anchor="middle" fill="#A0A0B0" font-size="2.5">이탈률</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#FF6B6B;"></div>가벼운 만남 추구 사용자 (33.5%)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#4ECDC4;"></div>가짜 프로필 (12.4%)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#FFE66D;"></div>개인정보 노출 우려 (12.4%)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#6A82FB;"></div>기타 (41.7%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 4: 사용 목적 -->
+      <div class="chart-card fade-up">
+        <h3>데이팅앱 사용 목적</h3>
+        <div class="bar-chart">
+          <div class="bar-item">
+            <div class="bar-label"><span>진지한 연애 상대 (여성)</span><span>62.6%</span></div>
+            <div class="bar-track"><div class="bar-fill g1" data-width="88"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>진지한 연애 상대 (남성)</span><span>58.8%</span></div>
+            <div class="bar-track"><div class="bar-fill g2" data-width="83"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>가벼운 만남/친구</span><span>24.1%</span></div>
+            <div class="bar-track"><div class="bar-fill g3" data-width="34"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>기타</span><span>15.1%</span></div>
+            <div class="bar-track"><div class="bar-fill g4" data-width="21"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews Section -->
+<section id="reviews" style="background: rgba(26, 26, 46, 0.3);">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">User Reviews</div>
+      <h2 class="section-title">사용자 반응 & 시장 피드백</h2>
+      <p class="section-desc">뉴스 기사, 설문조사, 커뮤니티에서 수집한 사용자 반응 종합</p>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card fade-up">
+        <div class="review-header">
+          <div class="review-avatar" style="background: var(--gradient-secondary);">A</div>
+          <div class="review-meta">
+            <div class="review-name">설문 응답자 (2030세대)</div>
+            <div class="review-source">파이낸셜뉴스 설문조사</div>
+          </div>
+        </div>
+        <div class="review-type positive">긍정적</div>
+        <div class="review-text">
+          <strong>"누구와 대화가 되는지가 가장 중요하다"</strong><br>
+          성격(43.8%)과 가치관(26%)이 외모(17.5%)보다 압도적으로 중요하다는 응답. 비긴즈의 블라인드챗 방향성을 지지하는 데이터.
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-header">
+          <div class="review-avatar" style="background: var(--gradient-primary);">B</div>
+          <div class="review-meta">
+            <div class="review-name">데이팅앱 이탈자</div>
+            <div class="review-source">설문조사 (553명)</div>
+          </div>
+        </div>
+        <div class="review-type negative">부정적</div>
+        <div class="review-text">
+          <strong>"가벼운 만남을 추구하는 사용자가 너무 많다"</strong><br>
+          이탈 이유 1위(33.5%). 진지한 관계를 원하지만 상대방은 그렇지 않은 경우가 가장 큰 불만. 비긴즈에겐 기회이자 도전.
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-header">
+          <div class="review-avatar" style="background: var(--gradient-accent);">C</div>
+          <div class="review-meta">
+            <div class="review-name">데이팅앱 비사용자</div>
+            <div class="review-source">설문조사 (349명)</div>
+          </div>
+        </div>
+        <div class="review-type neutral">관망</div>
+        <div class="review-text">
+          <strong>"진지하지 않은 만남일 것 같아서 안 썼다"</strong><br>
+          비사용자 31.8%의 응답. 데이팅앱 자체에 대한 불신이 진입 장벽. 비긴즈의 6단계 인증이 이 인식을 깰 수 있을지 관건.
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-header">
+          <div class="review-avatar" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);">D</div>
+          <div class="review-meta">
+            <div class="review-name">BLOOM 검사 참여자</div>
+            <div class="review-source">사람인 공식 발표</div>
+          </div>
+        </div>
+        <div class="review-type positive">긍정적</div>
+        <div class="review-text">
+          <strong>"BLOOM 검사가 재미있어서 공유했다"</strong><br>
+          선공개 2주 만에 10만명+이 자발적으로 검사 완료. SNS 바이럴 효과 입증. 서비스 유입 퍼널로서 큰 성공.
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-header">
+          <div class="review-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">E</div>
+          <div class="review-meta">
+            <div class="review-name">가짜 프로필 피해자</div>
+            <div class="review-source">설문조사 (553명)</div>
+          </div>
+        </div>
+        <div class="review-type negative">부정적</div>
+        <div class="review-text">
+          <strong>"프로필이 실제와 다른 사람을 만났다"</strong><br>
+          이탈 이유 2위(12.4%). 가짜 프로필은 데이팅앱 산업 전체의 고질병. 비긴즈의 페이스 인증이 핵심 솔루션이 될 수 있음.
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-header">
+          <div class="review-avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c);">F</div>
+          <div class="review-meta">
+            <div class="review-name">개인정보 우려자</div>
+            <div class="review-source">설문조사 (553명)</div>
+          </div>
+        </div>
+        <div class="review-type negative">부정적</div>
+        <div class="review-text">
+          <strong>"개인정보가 노출될까 불안하다"</strong><br>
+          이탈 이유 공동 2위(12.4%). 특히 직장·학교 인증은 양날의 검 — 신뢰도는 올리지만 개인정보 리스크도 동시에 증가.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Competitor Analysis -->
+<section id="competitors">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Competitor Analysis</div>
+      <h2 class="section-title">경쟁사 비교 분석</h2>
+      <p class="section-desc">국내 데이팅앱 시장 규모 1,859억원 (2023 기준). 틴더·글램·위피 3강 구도</p>
+    </div>
+    <div class="competitor-table-wrap fade-up">
+      <table class="competitor-table">
+        <thead>
+          <tr>
+            <th>앱 이름</th>
+            <th>핵심 특징</th>
+            <th>MAU</th>
+            <th>블라인드챗</th>
+            <th>심리검사</th>
+            <th>인증 단계</th>
+            <th>포지셔닝</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight">
+            <td><strong>비긴즈</strong></td>
+            <td>AI 매칭 + 블라인드챗 + 6단계 인증</td>
+            <td>신규</td>
+            <td><span class="badge badge-yes">핵심 기능</span></td>
+            <td><span class="badge badge-yes">BLOOM 16유형</span></td>
+            <td>6단계</td>
+            <td>진지한 관계 · 신뢰</td>
+          </tr>
+          <tr>
+            <td>틴더</td>
+            <td>글로벌 1위, 스와이프 매칭</td>
+            <td>19.7만</td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td>1~2단계</td>
+            <td>캐주얼 · 글로벌</td>
+          </tr>
+          <tr>
+            <td>글램</td>
+            <td>매력도 점수 + 라이브 스트리밍</td>
+            <td>19.6만</td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td><span class="badge badge-partial">일부</span></td>
+            <td>2~3단계</td>
+            <td>외모 중심 · 소셜</td>
+          </tr>
+          <tr>
+            <td>위피</td>
+            <td>지역 기반 매칭, 동네 친구</td>
+            <td>16.0만</td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td>1~2단계</td>
+            <td>지역 · 가벼운 만남</td>
+          </tr>
+          <tr>
+            <td>정오의데이트</td>
+            <td>매일 정오 2명 추천</td>
+            <td>10.0만</td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td>2단계</td>
+            <td>큐레이션 · 일상</td>
+          </tr>
+          <tr>
+            <td>아만다</td>
+            <td>외모 점수 기반 가입 심사</td>
+            <td>-</td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td><span class="badge badge-no">없음</span></td>
+            <td>외모심사</td>
+            <td>외모 · 프리미엄</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+      <div class="card fade-up">
+        <div class="card-icon" style="background: rgba(78, 205, 196, 0.1);">🏆</div>
+        <h3>비긴즈 차별점</h3>
+        <p>유일한 6단계 인증 + 블라인드챗 + 심리검사 보유. 경쟁앱들이 외모·지역 중심인 반면, 가치관·성격 중심으로 명확한 차별화</p>
+      </div>
+      <div class="card fade-up">
+        <div class="card-icon" style="background: rgba(255, 107, 107, 0.1);">⚠️</div>
+        <h3>극복 과제</h3>
+        <p>후발주자로서 사용자 수 확보가 급선무. 데이팅앱은 사용자 수 = 서비스 가치. 초기 사용자 경험이 모든 것을 결정</p>
+      </div>
+      <div class="card fade-up">
+        <div class="card-icon" style="background: rgba(255, 230, 109, 0.1);">📊</div>
+        <h3>시장 기회</h3>
+        <p>사용자의 83.3%가 기존 앱에서 이탈. "진지한 관계"를 원하는 60%+의 수요가 미충족. 비긴즈의 타겟과 정확히 일치</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Improvement Section -->
+<section id="improvements" style="background: rgba(26, 26, 46, 0.3);">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Improvement Proposals</div>
+      <h2 class="section-title">데이터 기반 개선 제안</h2>
+      <p class="section-desc">사용자 이탈 원인, 경쟁 분석, 시장 트렌드를 종합한 액션 아이템</p>
+    </div>
+
+    <div class="improve-timeline">
+      <div class="improve-item fade-up">
+        <div class="improve-dot" style="background: var(--gradient-primary);">1</div>
+        <div class="improve-content">
+          <div class="improve-priority priority-critical">CRITICAL</div>
+          <h4>초기 사용자 풀 확보 — 공격적 바이럴 전략</h4>
+          <p>BLOOM 검사의 바이럴 성공(2주 10만명)을 앱 가입까지 연결하는 퍼널 최적화. SNS 공유 시 매칭 결과 카드 자동 생성, 친구 초대 시 도넛 보상, 대학/회사 단위 그룹 가입 이벤트 등으로 네트워크 효과 극대화</p>
+          <div class="improve-tags">
+            <span class="improve-tag">바이럴</span>
+            <span class="improve-tag">사용자 확보</span>
+            <span class="improve-tag">BLOOM 퍼널</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="improve-item fade-up">
+        <div class="improve-dot" style="background: var(--gradient-primary);">2</div>
+        <div class="improve-content">
+          <div class="improve-priority priority-critical">CRITICAL</div>
+          <h4>블라인드챗 UX 개선 — 실망 방지 설계</h4>
+          <p>24시간 대화 후 사진 공개 시 "기대와 다름"에 의한 이탈 리스크. 단계적 정보 공개(실루엣 → 블러 → 전체) 도입, 대화 품질 점수 시각화, 상호 관심사 매칭률 표시로 사진 공개 전 기대치 관리</p>
+          <div class="improve-tags">
+            <span class="improve-tag">UX</span>
+            <span class="improve-tag">블라인드챗</span>
+            <span class="improve-tag">기대 관리</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="improve-item fade-up">
+        <div class="improve-dot" style="background: linear-gradient(135deg, #FF8E53, #FF6B6B);">3</div>
+        <div class="improve-content">
+          <div class="improve-priority priority-high">HIGH</div>
+          <h4>가입 장벽 완화 — 유연한 인증 체계</h4>
+          <p>프리랜서·자영업자·구직중인 사용자도 포용하도록 대안 인증 경로 추가. 소셜 미디어 활동 기반 인증, 지인 보증 강화(3인 이상 추천 시 직장 인증 대체), 인증 단계별 프로필 신뢰도 배지 시스템</p>
+          <div class="improve-tags">
+            <span class="improve-tag">접근성</span>
+            <span class="improve-tag">인증</span>
+            <span class="improve-tag">사용자 확장</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="improve-item fade-up">
+        <div class="improve-dot" style="background: linear-gradient(135deg, #FF8E53, #FF6B6B);">4</div>
+        <div class="improve-content">
+          <div class="improve-priority priority-high">HIGH</div>
+          <h4>AI 대화 코칭 — 매칭 성공률 향상</h4>
+          <p>사람인의 AI 기술을 활용한 대화 어시스턴트. 블라인드챗에서 어색한 침묵 방지를 위한 AI 토픽 제안, 대화 스타일 분석 후 상성 리포트 제공, BLOOM 유형 기반 맞춤 대화 팁 추천</p>
+          <div class="improve-tags">
+            <span class="improve-tag">AI</span>
+            <span class="improve-tag">대화 코칭</span>
+            <span class="improve-tag">매칭률</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="improve-item fade-up">
+        <div class="improve-dot" style="background: var(--gradient-accent);">5</div>
+        <div class="improve-content">
+          <div class="improve-priority priority-medium">MEDIUM</div>
+          <h4>개인정보 보호 강화 — 불안 해소</h4>
+          <p>이탈 이유 공동 2위(12.4%)인 개인정보 우려 대응. 직장·학교 정보 단계적 공개 설정, "직장 동료 차단" 자동 필터, 프로필 열람 기록 투명 공개, 데이터 자동 삭제 기간 설정 기능</p>
+          <div class="improve-tags">
+            <span class="improve-tag">개인정보</span>
+            <span class="improve-tag">프라이버시</span>
+            <span class="improve-tag">신뢰</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="improve-item fade-up">
+        <div class="improve-dot" style="background: var(--gradient-accent);">6</div>
+        <div class="improve-content">
+          <div class="improve-priority priority-medium">MEDIUM</div>
+          <h4>커뮤니티 기능 — 가벼운 소셜 레이어</h4>
+          <p>1:1 매칭 외에 그룹 활동 기능 추가. BLOOM 유형별 소그룹 모임, 관심사 기반 그룹 챌린지, "이번 주말 같이" 이벤트 매칭 등으로 자연스러운 만남 기회 확대 & 앱 체류 시간 증가</p>
+          <div class="improve-tags">
+            <span class="improve-tag">커뮤니티</span>
+            <span class="improve-tag">소셜</span>
+            <span class="improve-tag">리텐션</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="improve-item fade-up">
+        <div class="improve-dot" style="background: var(--gradient-secondary);">7</div>
+        <div class="improve-content">
+          <div class="improve-priority priority-low">NICE TO HAVE</div>
+          <h4>사람인 시너지 — 커리어 + 연애 연결</h4>
+          <p>사람인만의 고유 자산 활용. "같은 업계 종사자 매칭", "커리어 가치관 호환성 검사", 직장인 네트워킹 겸 소개팅 이벤트 등 채용 플랫폼과의 자연스러운 시너지 창출</p>
+          <div class="improve-tags">
+            <span class="improve-tag">시너지</span>
+            <span class="improve-tag">커리어</span>
+            <span class="improve-tag">차별화</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sources -->
+<section id="sources">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Data Sources</div>
+      <h2 class="section-title">참고 자료 출처</h2>
+    </div>
+    <ul class="sources-list fade-up">
+      <li><a href="https://www.fnnews.com/news/202508190920251502" target="_blank"><span class="source-type">설문</span>데이트앱 만남 잘 안된 이유가...'반전' — 파이낸셜뉴스</a></li>
+      <li><a href="https://m.ekn.kr/view.php?key=20250819028088250" target="_blank"><span class="source-type">뉴스</span>데이팅앱 비긴즈, 진정성 있는 만남 원하는 2030 공략 — 에너지경제</a></li>
+      <li><a href="https://www.sedaily.com/NewsView/2GSZZC6TZ3" target="_blank"><span class="source-type">뉴스</span>사람인, 데이팅앱 '비긴즈' 출시 — 서울경제</a></li>
+      <li><a href="https://www.saramin-team.kr/2172a09c-33fd-8092-8f08-ec1eb28bd996" target="_blank"><span class="source-type">공식</span>비긴즈(Begins) 서비스 소개 — 사람인팀</a></li>
+      <li><a href="https://zdnet.co.kr/view/?no=20250529173730" target="_blank"><span class="source-type">뉴스</span>사람인, 일자리 넘어 '애인'도 찾아준다 — ZDNet</a></li>
+      <li><a href="https://layple.com/entry/%EC%82%AC%EB%9E%8C%EC%9D%B8-%EB%B9%84%EA%B8%B4%EC%A6%88-%EC%95%B1-%EC%9D%B4%EC%9A%A9-%EB%B0%A9%EB%B2%95" target="_blank"><span class="source-type">가이드</span>사람인 비긴즈 앱 이용 방법 — Layple</a></li>
+      <li><a href="https://writetogether.xyz/entry/datingappmarket" target="_blank"><span class="source-type">분석</span>국내 데이팅앱 시장의 구조 — Write Together</a></li>
+      <li><a href="https://www.news2day.co.kr/article/20250529500023" target="_blank"><span class="source-type">뉴스</span>사람인, AI 매칭 데이팅앱 '비긴즈'로 연애 시장 진출 — 뉴스투데이</a></li>
+      <li><a href="https://help.begins.co.kr/" target="_blank"><span class="source-type">공식</span>비긴즈 헬프 센터</a></li>
+      <li><a href="https://www.g-enews.com/article/ICT/2025/05/2025052909152573020b8d776efa_1" target="_blank"><span class="source-type">뉴스</span>비긴즈 '연애MBTI' 검사 — 글로벌이코노믹</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>비긴즈(Begins) 분석 리포트 — 데이터 수집일: 2026.03.05 | 본 리포트는 공개 데이터 기반 분석이며 사람인 공식 자료가 아닙니다.</p>
+</footer>
+
+<script>
+  // Scroll animation
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+
+        // Animate bars
+        entry.target.querySelectorAll('.bar-fill').forEach(bar => {
+          setTimeout(() => {
+            bar.style.width = bar.dataset.width + '%';
+          }, 200);
+        });
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Nav active state
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop - 100;
+      if (scrollY >= sectionTop) current = section.getAttribute('id');
+    });
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  });
+
+  // Counter animation
+  const counters = document.querySelectorAll('.hero-stat .number');
+  let counted = false;
+
+  function animateCounters() {
+    if (counted) return;
+    counted = true;
+    // Simple fade in for hero stats
+    counters.forEach((counter, i) => {
+      counter.style.opacity = 0;
+      setTimeout(() => {
+        counter.style.transition = 'opacity 0.6s ease';
+        counter.style.opacity = 1;
+      }, i * 150);
+    });
+  }
+
+  setTimeout(animateCounters, 500);
+</script>
+
+</body>
+</html>
